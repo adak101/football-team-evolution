@@ -1,289 +1,86 @@
-# ⚽ Football Team Evolution - Graph Visualization
+# ⚽ Football Team Evolution — Graph-Based Squad Analytics
 
-A graph-based analysis and visualization tool for studying the evolution of football team compositions over time. Uses graph theory to represent players as nodes and their co-occurrence in matches as edges, with dynamic scoring to quantify changes between seasons.
-
-## 📊 Dataset
-
-- **Clubs**: 5 La Liga teams (Athletic Bilbao, Atlético Madrid, FC Barcelona, Real Madrid, Villarreal CF)
-- **Timespan**: 20 seasons (2005-2025)
-- **Graphs**: 100 total (5 clubs × 20 seasons)
-- **Matches**: ~5,000 scraped from official sources
-- **Representation**: Players as nodes, partnerships as edges, weighted by matches played together
+A data pipeline and visualization tool that studies how football squad compositions evolve over time. Player line-ups are scraped across 20 seasons, modeled as graphs (players as nodes, on-pitch partnerships as edges), and analyzed with custom dynamic-scoring metrics to quantify how much a team changes from one season to the next.
 
 ## ✨ Features
 
-- **Interactive Graph Visualization**: View team composition with node size representing matches played and edge thickness representing partnership strength
-- **Statistics Panel**: Real-time metrics including player count, pair count, density, top partnerships, and key players
-- **Dynamic Score Analysis**: Quantify team changes between seasons using V-Score (player changes) and E-Score (partnership changes)
-- **Timeline Charts**: Visualize 20-year evolution with line charts showing biggest changes and stable periods
+- **End-to-end data pipeline** — from web scraping to structured data to graph models to visualization
+- **Selenium web scraper** — collects ~5,000 match records from dynamic web pages using explicit waits for reliable extraction
+- **Graph modeling** — each season represented as a weighted graph (edge weight = matches a pair played together)
+- **Dynamic Score analysis** — V-Score (player turnover) and E-Score (partnership turnover) quantify season-to-season change
+- **Interactive visualization** — Java UI with graph rendering, a live statistics panel, and 20-year timeline charts
 
-## 🔧 Requirements
+## 🛠️ Tech Stack
 
-- **Java**: 11 or higher
-- **Maven**: 3.6 or higher
-- **Python**: 3.7 or higher
-- **Git**: For cloning the repository
+| Layer | Technologies |
+|-------|--------------|
+| Scraping & data | **Python 3.11**, **Selenium** (Firefox WebDriver, WebDriverWait / expected conditions) |
+| Graph analysis | **NetworkX** |
+| Visualization | **Java 11**, GraphStream, JFreeChart, Gson |
+| Build | Maven |
 
----
+## 📊 Dataset
 
-## 📥 Installation Instructions
+- **Clubs:** 5 La Liga teams (Athletic Bilbao, Atlético Madrid, FC Barcelona, Real Madrid, Villarreal CF)
+- **Timespan:** 20 seasons (2005–2025)
+- **Scale:** ~5,000 matches scraped → 100 season graphs (5 clubs × 20 seasons)
 
-### Windows
+## ⚙️ How It Works
 
-#### 1. Install Prerequisites
+1. **Scrape** (`src/python/football_teams_scrapper.py`) — Selenium collects match line-ups, handling dynamic content and pagination, and writes raw JSON.
+2. **Format** (`format_converter.py`) — normalizes raw data into a clean intermediate format.
+3. **Build graphs** (`graph_builder.py`) — constructs a weighted co-appearance graph per club per season with NetworkX.
+4. **Score** (`dynamic_score_calculator.py`) — computes V-Score and E-Score between consecutive seasons.
+5. **Visualize** (`visualization/`) — Java application renders graphs, statistics and timeline charts.
 
-**Java 11+**
-```powershell
-# Download from https://adoptium.net/
-# Verify installation
-java -version
+### Dynamic Score Metrics
+
+**V-Score** (player changes) and **E-Score** (partnership changes) are both computed as the symmetric difference over the union between two consecutive seasons:
+
+```
+V-Score = |V_{t+1} △ V_t| / |V_{t+1} ∪ V_t|
+E-Score = |E_{t+1} △ E_t| / |E_{t+1} ∪ E_t|
 ```
 
-**Maven 3.6+**
-```powershell
-# Download from https://maven.apache.org/download.cgi
-# Extract to C:\Program Files\Apache\apache-maven-3.9.x
-# Add to PATH (PowerShell as Administrator)
-[System.Environment]::SetEnvironmentVariable("Path", $env:Path + ";C:\Program Files\Apache\apache-maven-3.9.x\bin", [System.EnvironmentVariableTarget]::Machine)
+A score near 0 means the squad/partnerships stayed stable; near 1 means almost everything changed.
 
-# Verify installation
-mvn -version
-```
+## 🚀 Quick Start
 
-**Python 3.7+**
-```powershell
-# Download from https://www.python.org/downloads/
-# During installation, check "Add Python to PATH"
-# Verify installation
-python --version
-```
+**Prerequisites:** Python 3.7+, Java 11+, Maven 3.6+, and Firefox (for the Selenium scraper).
 
-#### 2. Clone Repository
-```powershell
-git clone https://github.com/your-repo/football-team-evolution.git
+```bash
+# 1. Clone
+git clone https://github.com/adak101/football-team-evolution.git
 cd football-team-evolution
-```
 
-#### 3. Install Python Dependencies
-```powershell
-pip install -r requirements.txt --break-system-packages
-```
+# 2. Python dependencies (scraping + analysis)
+pip install -r requirements.txt
 
-#### 4. Build and Run Visualization
-```powershell
+# 3. Run the visualization
 cd visualization
 mvn clean install
 mvn exec:java
 ```
 
----
-
-### macOS
-
-#### 1. Install Prerequisites
-
-**Homebrew** (if not installed)
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-**Java 11+**
-```bash
-brew install openjdk@11
-# Add to PATH
-echo 'export PATH="/opt/homebrew/opt/openjdk@11/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-
-# Verify installation
-java -version
-```
-
-**Maven 3.6+**
-```bash
-brew install maven
-
-# Verify installation
-mvn -version
-```
-
-**Python 3.7+**
-```bash
-brew install python3
-
-# Verify installation
-python3 --version
-```
-
-#### 2. Clone Repository
-```bash
-git clone https://github.com/your-repo/football-team-evolution.git
-cd football-team-evolution
-```
-
-#### 3. Install Python Dependencies
-```bash
-pip3 install -r requirements.txt
-```
-
-#### 4. Build and Run Visualization
-```bash
-cd visualization
-mvn clean install
-mvn exec:java
-```
-
----
-
-### Linux (Ubuntu/Debian)
-
-#### 1. Install Prerequisites
-
-**Java 11+**
-```bash
-sudo apt update
-sudo apt install openjdk-11-jdk
-
-# Verify installation
-java -version
-```
-
-**Maven 3.6+**
-```bash
-sudo apt install maven
-
-# Verify installation
-mvn -version
-```
-
-**Python 3.7+**
-```bash
-sudo apt install python3 python3-pip
-
-# Verify installation
-python3 --version
-```
-
-#### 2. Clone Repository
-```bash
-git clone https://github.com/your-repo/football-team-evolution.git
-cd football-team-evolution
-```
-
-#### 3. Install Python Dependencies
-```bash
-pip3 install -r requirements.txt
-```
-
-#### 4. Build and Run Visualization
-```bash
-cd visualization
-mvn clean install
-mvn exec:java
-```
-
----
+The repository already ships with the generated graphs and dynamic scores, so you can run the visualization directly. To regenerate data from scratch, run the Python pipeline in `src/python/` in order (scraper → formatter → graph builder → score calculator).
 
 ## 📂 Project Structure
 
 ```
 football-team-evolution/
-├── src/
-│   └── python/
-│       ├── football_teams_scrapper.py    # Data scraping
-│       ├── format_converter.py           # JSON to text conversion
-│       ├── graph_builder.py              # Graph generation
-│       └── dynamic_score_calculator.py   # DynamicScore computation
-├── visualization/
-│   ├── src/main/java/
-│   │   ├── GraphViewer.java             # Main application
-│   │   ├── StatsPanel.java              # Statistics panel
-│   │   ├── TimelineWindow.java          # Timeline charts
-│   │   ├── DynamicScoreLoader.java      # JSON data loader
-│   │   └── DynamicScoreData.java        # Data model
-│   ├── pom.xml                          # Maven configuration
-│   └── README.md
-├── graphs/                               # Generated graph files (100 files)
-├── dynamic_scores/                       # DynamicScore JSON files
-├── formatted_data/                       # Converted data
-├── football_data/                        # Raw scraped data
-├── requirements.txt                      # Python dependencies
-└── README.md                            # This file
+├── src/python/
+│   ├── football_teams_scrapper.py   # Selenium scraper
+│   ├── format_converter.py          # Data normalization
+│   ├── graph_builder.py             # Graph construction (NetworkX)
+│   └── dynamic_score_calculator.py  # V-Score / E-Score
+├── visualization/                   # Java UI (GraphStream, JFreeChart)
+├── graphs/                          # 100 generated season graphs
+├── dynamic_scores/                  # Computed score JSON files
+└── requirements.txt
 ```
 
-## 🎮 Usage
+## 👤 Author
 
-### Main Application
+**Adam Waśko** — [github.com/adak101](https://github.com/adak101) · [linkedin.com/in/adam-wasko](https://linkedin.com/in/adam-wasko)
 
-1. **Select Club**: Choose from dropdown (Athletic Bilbao, Atlético Madrid, etc.)
-2. **Select Season**: Choose year range (2005-2025)
-3. **Load**: Display graph visualization
-4. **Timeline**: View 20-year evolution chart with DynamicScore
-
-### Graph Visualization 🎨
-
-- **Node Size**: Proportional to matches played (larger = more matches)
-- **Node Color**: Darker blue = more matches, lighter blue = fewer matches
-- **Edge Thickness**: Proportional to matches played together
-- **Edge Color**: Darker = stronger partnership, lighter = weaker partnership
-
-### Statistics Panel 📈
-
-- **Current Season**: Basic metrics (players, pairs, density)
-- **Dynamic Score**: V-Score and E-Score for previous/next season transitions
-- **Pairs**: Scrollable list of all partnerships sorted by strength
-- **Players**: Scrollable list of all players sorted by matches played
-
-### Timeline Window 📉
-
-- **Line Chart**: V-Score (blue) and E-Score (orange) over 20 years
-- **Interactive**: Click points to see specific seasons
-- **Table**: Top 5 biggest changes with both scores
-
-## 🔬 Technical Details
-
-### Graph Representation
-
-- **Vertices**: Players who appeared in starting lineups
-- **Edges**: Two players connected if they played together in a match
-- **Edge Weight**: Number of matches the pair played together in the season
-
-### DynamicScore Metrics 📊
-
-**V-DynamicScore** (Player Changes):
-```
-V-Score = |V_{t+1} △ V_t| / |V_{t+1} ∪ V_t|
-```
-where △ is symmetric difference (players who left + players who joined)
-
-**E-DynamicScore** (Partnership Changes):
-```
-E-Score = |E_{t+1} △ E_t| / |E_{t+1} ∪ E_t|
-```
-where △ is symmetric difference (partnerships lost + partnerships gained)
-
-### Technologies 🛠️
-
-- **Backend**: Python 3.11 (scraping, data processing, analysis)
-- **Frontend**: Java 11 (visualization, UI)
-- **Libraries**:
-  - NetworkX (graph analysis)
-  - GraphStream 2.0 (graph rendering)
-  - JFreeChart 1.5.4 (timeline charts)
-  - Gson 2.10.1 (JSON parsing)
-  - BeautifulSoup4 (web scraping)
-- **Build Tool**: Maven 3.9
-
-## 👥 Team
-
-- Adam Waśko
-- Szymon Świercz
-- Aleksandra Szymańska
-- Karolina Woch
-
-**University**: Cardinal Stefan Wyszyński University in Warsaw
-**Course**: Team Project  
-**Year**: 2025/2026
-
-## 📄 License
-
-This project is part of academic coursework at UKSW.
+Originally developed as a university course project at Cardinal Stefan Wyszyński University (UKSW), Warsaw. I was responsible for the full implementation — the Selenium scraping pipeline, the graph analytics, and the Java visualization.
